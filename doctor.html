@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Portal - MediQueue</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg class="logo-icon" width="40" height="40" viewBox="0 0 40 40">
+                    <rect x="8" y="8" width="24" height="24" rx="5" stroke="#2563eb" stroke-width="3" fill="none"/>
+                    <path d="M20 13V27M13 20H27" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span class="brand-name">MediQueue</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="patient.html" class="nav-link">Patient Portal</a></li>
+                <li><a href="doctor.html" class="nav-link active">Doctor Portal</a></li>
+                <li><a href="pharmacy.html" class="nav-link">Pharmacy</a></li>
+                <li><a href="laboratory.html" class="nav-link">Laboratory</a></li>
+                <li><a href="payment.html" class="nav-link">Payment</a></li>
+                
+                <li><a href="admin.html" class="nav-link">Admin</a></li>
+                
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Doctor Portal</h1>
+            <p>Patient consultations, lab orders, and prescriptions</p>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div id="login-section" class="container">
+        <div class="form-card" style="max-width: 500px; margin: 2rem auto;">
+            <div class="form-header">
+                <h2>Doctor Login</h2>
+                <p>Enter your credentials to access the portal</p>
+            </div>
+
+            <form id="doctor-login-form" onsubmit="doctorLogin(event)">
+                <div class="form-group">
+                    <label for="doctor-username">Username *</label>
+                    <input 
+                        type="text" 
+                        id="doctor-username" 
+                        name="username"
+                        required 
+                        placeholder="Enter your username">
+                </div>
+
+                <div class="form-group">
+                    <label for="doctor-password">Password *</label>
+                    <input 
+                        type="password" 
+                        id="doctor-password" 
+                        name="password"
+                        required 
+                        placeholder="Enter your password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" stroke-width="2"/>
+                        <polyline points="10 17 15 12 10 7" stroke-width="2"/>
+                        <line x1="15" y1="12" x2="3" y2="12" stroke-width="2"/>
+                    </svg>
+                    Login
+                </button>
+
+                <p style="margin-top: 1rem; font-size: 0.875rem; color: #64748b;">
+                    Demo: Username: <strong>doctor1</strong> | Password: <strong>doctor123</strong>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Doctor Section (Hidden until login) -->
+    <div id="doctor-section" class="container" style="display: none;">
+        
+        <!-- Welcome & Notifications Bar -->
+        <div class="form-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0; color: white;">Welcome, <span id="doctor-name">Doctor</span>!</h2>
+                    <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Ready to see patients</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <!-- Notifications Bell -->
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.2); color: white; position: relative;" onclick="toggleNotifications()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke-width="2"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-width="2"/>
+                        </svg>
+                        <span id="notification-badge" class="notification-badge" style="display: none;">0</span>
+                    </button>
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="doctorLogout()">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Panel (Hidden by default) -->
+        <div id="notifications-panel" class="form-card" style="display: none; background: #fef3c7; border: 2px solid #f59e0b;">
+            <div class="form-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="color: #92400e; margin: 0;">📬 Notifications</h3>
+                <button type="button" class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="toggleNotifications()">Close</button>
+            </div>
+            <div id="notifications-list">
+                <p style="text-align: center; color: #92400e; padding: 1rem;">No new notifications</p>
+            </div>
+        </div>
+
+        <!-- Queue Status -->
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Patient Queue</h2>
+                <p>Call the next patient to begin consultation</p>
+            </div>
+
+            <div id="queue-display" style="margin-bottom: 1.5rem;">
+                <!-- Queue information -->
+            </div>
+
+            <button type="button" class="btn btn-success btn-large" onclick="callNextPatient()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M17 18a5 5 0 0 0-10 0" stroke-width="2"/>
+                    <line x1="12" y1="2" x2="12" y2="9" stroke-width="2"/>
+                    <polyline points="9 6 12 9 15 6" stroke-width="2"/>
+                </svg>
+                Call Next Patient
+            </button>
+        </div>
+
+        <!-- Current Patient Consultation (Hidden until patient called) -->
+        <div id="consultation-section" class="form-card" style="display: none;">
+            <div class="form-header" style="background: #dbeafe; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+                <h2 style="color: #1e40af;">Current Patient Consultation</h2>
+                <div id="current-patient-info" style="margin-top: 1rem;">
+                    <!-- Patient info filled by JavaScript -->
+                </div>
+            </div>
+
+            <form id="consultation-form" onsubmit="submitConsultation(event)">
+                <input type="hidden" id="current-patient-id" name="patientId">
+                <input type="hidden" id="current-visit-id" name="visitId">
+
+                <!-- Diagnosis Section -->
+                <div class="form-section" style="background: #f8fafc; padding: 2rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+                    <h3 style="color: #1e293b; margin-bottom: 1.5rem;">📋 Diagnosis & Clinical Notes</h3>
+                    
+                    <div class="form-group">
+                        <label for="diagnosis">Primary Diagnosis *</label>
+                        <textarea 
+                            id="diagnosis" 
+                            name="diagnosis"
+                            required
+                            rows="3"
+                            style="font-size: 17px;"
+                            placeholder="Enter the primary diagnosis..."></textarea>
+                        <small class="form-hint">Main condition or illness diagnosed</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctor-notes">Clinical Notes</label>
+                        <textarea 
+                            id="doctor-notes" 
+                            name="notes"
+                            rows="4"
+                            style="font-size: 16px;"
+                            placeholder="Patient symptoms, examination findings, medical history..."></textarea>
+                        <small class="form-hint">Detailed observations and patient history</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="consultation-fee">Consultation Fee (KES) *</label>
+                        <input 
+                            type="number" 
+                            id="consultation-fee" 
+                            name="consultationFee"
+                            required
+                            min="0"
+                            step="0.01"
+                            value="1500"
+                            style="font-size: 20px; font-weight: 600; color: #059669;"
+                            placeholder="1500">
+                        <small class="form-hint">Standard consultation fee</small>
+                    </div>
+                </div>
+
+                <!-- Lab Tests Section -->
+                <div class="form-section" style="background: #fef3c7; padding: 2rem; border-radius: 0.5rem; margin-bottom: 2rem; border-left: 4px solid #f59e0b;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 style="color: #92400e; margin: 0;">🧪 Laboratory Tests</h3>
+                        <label class="checkbox-container" style="margin: 0;">
+                            <input type="checkbox" id="needs-lab-tests" onchange="toggleLabSection()">
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label" style="font-weight: 600; font-size: 16px;">Order Lab Tests</span>
+                        </label>
+                    </div>
+
+                    <div id="lab-tests-section" style="display: none;">
+                        <p style="color: #92400e; margin-bottom: 1rem; font-weight: 500; font-size: 16px;">Select tests to order:</p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="Blood Test (CBC)">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Blood Test (CBC)</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="Urine Analysis">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Urine Analysis</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="Malaria Test">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Malaria Test</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="Blood Sugar Test">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Blood Sugar Test</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="HIV Test">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">HIV Test</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="Typhoid Test">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Typhoid Test</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="Stool Analysis">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Stool Analysis</span>
+                            </label>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="lab-test" value="X-Ray">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">X-Ray</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 1.5rem;">
+                            <label for="lab-fee">Lab Tests Fee (KES) *</label>
+                            <input 
+                                type="number" 
+                                id="lab-fee" 
+                                name="labFee"
+                                min="0"
+                                step="0.01"
+                                value="500"
+                                style="font-size: 18px; font-weight: 600;"
+                                placeholder="500">
+                            <small class="form-hint">Total fee for all lab tests ordered</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prescription Section -->
+                <div id="prescription-section" class="form-section" style="background: #e0e7ff; padding: 2rem; border-radius: 0.5rem; margin-bottom: 2rem; border-left: 4px solid #6366f1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 style="color: #3730a3; margin: 0;">💊 Medicine Prescription</h3>
+                        <button type="button" class="btn btn-outline" onclick="addMedicinePrescription()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <line x1="12" y1="5" x2="12" y2="19" stroke-width="2"/>
+                                <line x1="5" y1="12" x2="19" y2="12" stroke-width="2"/>
+                            </svg>
+                            Add Medicine
+                        </button>
+                    </div>
+
+                    <div id="medicines-list">
+                        <p style="color: #64748b; text-align: center; padding: 2rem; font-size: 16px;">No medicines prescribed yet. Click "Add Medicine" to prescribe.</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-actions" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span id="submit-button-text">Complete Consultation</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="cancelConsultation()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Lab Results Review Section (Shown when there are pending results) -->
+        <div id="lab-results-review-section" class="form-card" style="display: none; background: #f0fdf4; border: 2px solid #10b981;">
+            <div class="form-header">
+                <h2 style="color: #059669;">🧪 Lab Results - Review & Prescribe</h2>
+                <p style="color: #10b981;">Review lab test results and prescribe appropriate treatment</p>
+            </div>
+
+            <div id="lab-results-display">
+                <!-- Lab results filled by JavaScript -->
+            </div>
+
+            <button type="button" class="btn btn-success btn-large" onclick="proceedToPrescribe()">
+                Proceed to Prescribe Medicine
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MediQueue</h3>
+                <p>Modern clinic queue management system.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MediQueue. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="toast"></div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script src="Doctor.js"></script>
+</body>
+</html>

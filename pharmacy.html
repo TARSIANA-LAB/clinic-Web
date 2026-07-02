@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy - MediQueue</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg class="logo-icon" width="40" height="40" viewBox="0 0 40 40">
+                    <rect x="8" y="8" width="24" height="24" rx="5" stroke="#2563eb" stroke-width="3" fill="none"/>
+                    <path d="M20 13V27M13 20H27" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span class="brand-name">MediQueue</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="patient.html" class="nav-link">Patient Portal</a></li>
+                <li><a href="doctor.html" class="nav-link">Doctor Portal</a></li>
+                <li><a href="pharmacy.html" class="nav-link active">Pharmacy</a></li>
+                <li><a href="laboratory.html" class="nav-link">Laboratory</a></li>
+                <li><a href="payment.html" class="nav-link">Payment</a></li>
+                <li><a href="admin.html" class="nav-link">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Pharmacy Department</h1>
+            <p>Dispense medications and generate receipts</p>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div id="login-section" class="container">
+        <div class="form-card" style="max-width: 500px; margin: 2rem auto;">
+            <div class="form-header">
+                <h2>Pharmacist Login</h2>
+                <p>Enter your credentials to access the pharmacy</p>
+            </div>
+
+            <form id="pharmacy-login-form" onsubmit="pharmacyLogin(event)">
+                <div class="form-group">
+                    <label for="pharmacy-username">Username *</label>
+                    <input 
+                        type="text" 
+                        id="pharmacy-username" 
+                        name="username"
+                        required 
+                        placeholder="Enter your username">
+                </div>
+
+                <div class="form-group">
+                    <label for="pharmacy-password">Password *</label>
+                    <input 
+                        type="password" 
+                        id="pharmacy-password" 
+                        name="password"
+                        required 
+                        placeholder="Enter your password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" stroke-width="2"/>
+                        <polyline points="10 17 15 12 10 7" stroke-width="2"/>
+                        <line x1="15" y1="12" x2="3" y2="12" stroke-width="2"/>
+                    </svg>
+                    Login
+                </button>
+
+                <p style="margin-top: 1rem; font-size: 0.875rem; color: #64748b;">
+                    Demo: Username: <strong>pharm1</strong> | Password: <strong>pharm123</strong>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Pharmacy Section (Hidden until login) -->
+    <div id="pharmacy-section" class="container" style="display: none;">
+        
+        <!-- Welcome Banner -->
+        <div class="form-card" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0; color: white;">Welcome, <span id="pharmacist-name">Pharmacist</span>!</h2>
+                    <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Dispense medications and process prescriptions</p>
+                </div>
+                <button type="button" class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="pharmacyLogout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Pending Prescriptions (Real-time) -->
+        <div class="form-card">
+            <div class="form-header">
+                <h2>💊 Pending Prescriptions</h2>
+                <p>Prescriptions received from doctors (updates automatically)</p>
+            </div>
+
+            <div id="pending-prescriptions-list">
+                <p style="text-align: center; color: #64748b; padding: 2rem; font-size: 16px;">
+                    Loading prescriptions...
+                </p>
+            </div>
+        </div>
+
+        <!-- Prescription Display (hidden initially) -->
+        <div id="prescription-panel" class="prescription-panel" style="display: none;">
+            <!-- Patient Information -->
+            <div class="info-card">
+                <h3>Patient Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Patient ID:</span>
+                        <span class="value" id="pharm-patient-id">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Name:</span>
+                        <span class="value" id="pharm-patient-name">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Age:</span>
+                        <span class="value" id="pharm-patient-age">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Phone:</span>
+                        <span class="value" id="pharm-patient-phone">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Diagnosis:</span>
+                        <span class="value" id="pharm-diagnosis">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Doctor:</span>
+                        <span class="value" id="pharm-doctor">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescribed Medicines -->
+            <div class="medicines-card">
+                <h3>Prescribed Medicines</h3>
+                <div id="prescribed-medicines-list"></div>
+            </div>
+
+            <!-- Dispense Form -->
+            <form id="dispense-form" onsubmit="dispenseMedicines(event)">
+                <div class="form-section">
+                    <h3>Dispensing Information</h3>
+
+                    <div class="form-group">
+                        <label for="pharmacy-notes">Additional Notes</label>
+                        <textarea 
+                            id="pharmacy-notes" 
+                            name="notes" 
+                            rows="3"
+                            placeholder="Any additional instructions or observations..."></textarea>
+                    </div>
+
+                    <!-- Total Cost Display -->
+                    <div class="cost-summary">
+                        <div class="cost-row">
+                            <span>Consultation Fee:</span>
+                            <span id="consultation-fee-display">KES 0</span>
+                        </div>
+                        <div class="cost-row">
+                            <span>Medicine Cost:</span>
+                            <span id="medicine-cost-display">KES 0</span>
+                        </div>
+                        <div class="cost-row">
+                            <span>Lab Tests Cost:</span>
+                            <span id="lab-cost-display">KES 0</span>
+                        </div>
+                        <div class="cost-row total">
+                            <span>Total Amount:</span>
+                            <span id="total-cost-display">KES 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Dispense & Send to Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="section-card">
+            <h2 class="section-title">Recent Transactions</h2>
+            <div id="recent-transactions" class="transactions-list">
+                <p class="empty-state">No transactions yet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MediQueue</h3>
+                <p>Modern clinic queue management system.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MediQueue. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="toast"></div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script src="pharmacy.js"></script>
+</body>
+</html>

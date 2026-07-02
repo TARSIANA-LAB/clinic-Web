@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal - MediQueue</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg class="logo-icon" width="40" height="40" viewBox="0 0 40 40">
+                    <rect x="8" y="8" width="24" height="24" rx="5" stroke="#2563eb" stroke-width="3" fill="none"/>
+                    <path d="M20 13V27M13 20H27" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span class="brand-name">MediQueue</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="patient.html" class="nav-link active">Patient Portal</a></li>
+                <li><a href="doctor.html" class="nav-link">Doctor Portal</a></li>
+                <li><a href="pharmacy.html" class="nav-link">Pharmacy</a></li>
+                <li><a href="laboratory.html" class="nav-link">Laboratory</a></li>
+                <li><a href="payment.html" class="nav-link">Payment</a></li>
+                <li><a href="admin.html" class="nav-link">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Patient Portal</h1>
+            <p>Register, join queue, or check your information</p>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('register')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-width="2"/>
+                    <circle cx="8.5" cy="7" r="4" stroke-width="2"/>
+                    <line x1="20" y1="8" x2="20" y2="14" stroke-width="2"/>
+                    <line x1="23" y1="11" x2="17" y2="11" stroke-width="2"/>
+                </svg>
+                Register
+            </button>
+            <button class="tab-btn" onclick="switchTab('queue')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6" stroke-width="2"/>
+                    <line x1="8" y1="2" x2="8" y2="6" stroke-width="2"/>
+                    <line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/>
+                </svg>
+                Join Queue
+            </button>
+            <button class="tab-btn" onclick="switchTab('info')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                    <line x1="12" y1="16" x2="12" y2="12" stroke-width="2"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8" stroke-width="2"/>
+                </svg>
+                My Info
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab Content Container -->
+    <div class="container">
+        <!-- Registration Tab -->
+        <div id="register-tab" class="tab-content active">
+            <!-- Auto ID Generation Notice -->
+            <div class="form-card" style="background: #dcfce7; border: 2px solid #10b981; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke-width="2"/>
+                        <polyline points="22 4 12 14.01 9 11.01" stroke-width="2"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin: 0; color: #065f46; font-size: 20px;">✨ Automatic Patient ID Generation</h3>
+                        <p style="margin: 0.5rem 0 0 0; color: #059669; font-size: 16px;">Your Patient ID will be generated automatically after registration. No need to create one manually!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Check if Returning Patient Section -->
+            <div class="form-card" style="background: #eff6ff; border: 2px solid #3b82f6;">
+                <div class="form-header">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3b82f6">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-width="2"/>
+                        <circle cx="8.5" cy="7" r="4" stroke-width="2"/>
+                        <polyline points="20 6 9 17 4 12" stroke-width="2"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin: 0; color: #1e40af;">Returning Patient?</h3>
+                        <p style="margin: 0.25rem 0 0 0; font-size: 0.875rem; color: #3b82f6;">Already registered? Check your existing record first</p>
+                    </div>
+                </div>
+
+                <form id="check-existing-form" onsubmit="checkExistingPatient(event)">
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="check-patient-id">Enter Your Patient ID</label>
+                            <input 
+                                type="text" 
+                                id="check-patient-id" 
+                                name="checkPatientId"
+                                pattern="P\d{3,}" 
+                                placeholder="P001"
+                                style="font-size: 18px; font-weight: 600;">
+                            <small class="form-hint">Format: P001, P002, etc.</small>
+                        </div>
+                        <div style="display: flex; align-items: flex-end;">
+                            <button type="submit" class="btn btn-primary">Check Record</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="existing-patient-result" style="margin-top: 1rem; display: none;"></div>
+            </div>
+
+            <!-- New Patient Registration Form -->
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>New Patient Registration</h2>
+                    <p>Fill in your details below</p>
+                </div>
+
+                <form id="registration-form" onsubmit="registerPatient(event)">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input 
+                                type="text" 
+                                id="name" 
+                                name="name"
+                                required 
+                                placeholder="Enter your full name"
+                                style="font-size: 17px;">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="age">Age *</label>
+                                <input 
+                                    type="number" 
+                                    id="age" 
+                                    name="age"
+                                    required 
+                                    min="1" 
+                                    max="150"
+                                    placeholder="25"
+                                    onchange="checkIfMinor()"
+                                    style="font-size: 17px;">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gender">Gender *</label>
+                                <select id="gender" name="gender" required style="font-size: 17px;">
+                                    <option value="">Select gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email"
+                                    required 
+                                    placeholder="example@email.com"
+                                    style="font-size: 16px;">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone"
+                                    required 
+                                    pattern="07\d{8}"
+                                    placeholder="0712345678"
+                                    style="font-size: 17px;">
+                                <small class="form-hint">Format: 07XXXXXXXX</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guardian Information (for minors) -->
+                    <div id="guardian-section" class="form-section" style="display: none; background: #fef3c7; padding: 1.5rem; border-radius: 0.5rem;">
+                        <h3 style="color: #92400e;">👨‍👩‍👧‍👦 Guardian Information (Required for patients under 18)</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="guardian-name">Guardian Name *</label>
+                                <input 
+                                    type="text" 
+                                    id="guardian-name" 
+                                    name="guardianName"
+                                    placeholder="Enter guardian's full name"
+                                    style="font-size: 17px;">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="guardian-relationship">Relationship *</label>
+                                <select id="guardian-relationship" name="guardianRelationship" style="font-size: 17px;">
+                                    <option value="">Select relationship</option>
+                                    <option value="Parent">Parent</option>
+                                    <option value="Legal Guardian">Legal Guardian</option>
+                                    <option value="Grandparent">Grandparent</option>
+                                    <option value="Sibling">Sibling</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="guardian-phone">Guardian Phone Number *</label>
+                            <input 
+                                type="tel" 
+                                id="guardian-phone" 
+                                name="guardianPhone"
+                                pattern="07\d{8}"
+                                placeholder="0712345678"
+                                style="font-size: 17px;">
+                        </div>
+                    </div>
+
+                    <!-- Medical Information -->
+                    <div class="form-section">
+                        <h3>Current Condition</h3>
+                        
+                        <div class="form-group">
+                            <label for="condition">What brings you here today? *</label>
+                            <textarea 
+                                id="condition" 
+                                name="condition"
+                                required
+                                rows="4"
+                                placeholder="Describe your symptoms or reason for visit..."
+                                style="font-size: 16px;"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="emergency" name="emergency" value="true">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label" style="font-size: 17px; font-weight: 600; color: #dc2626;">
+                                    🚨 This is an emergency (severe pain, difficulty breathing, serious injury, etc.)
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Selection -->
+                    <div class="form-section" style="background: #e0e7ff; padding: 1.5rem; border-radius: 0.5rem;">
+                        <h3 style="color: #3730a3;">👨‍⚕️ Preferred Doctor (Optional)</h3>
+                        
+                        <div class="form-group">
+                            <label for="preferred-doctor">Select a Doctor</label>
+                            <select id="preferred-doctor" name="preferredDoctor" onchange="showDoctorAvailability()" style="font-size: 17px;">
+                                <option value="">No preference - Any available doctor</option>
+                            </select>
+                            <small class="form-hint">Choose a specific doctor or leave as "No preference"</small>
+                        </div>
+
+                        <div id="doctor-availability-status" style="margin-top: 1rem; display: none;"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-width="2"/>
+                                <circle cx="8.5" cy="7" r="4" stroke-width="2"/>
+                                <line x1="20" y1="8" x2="20" y2="14" stroke-width="2"/>
+                                <line x1="23" y1="11" x2="17" y2="11" stroke-width="2"/>
+                            </svg>
+                            Register Patient
+                        </button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Join Queue Tab -->
+        <div id="queue-tab" class="tab-content">
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>Join Waiting Queue</h2>
+                    <p>Enter your Patient ID to join the queue</p>
+                </div>
+
+                <form id="join-queue-form" onsubmit="joinQueue(event)">
+                    <div class="form-group">
+                        <label for="queue-patient-id">Patient ID *</label>
+                        <input 
+                            type="text" 
+                            id="queue-patient-id" 
+                            name="patientId"
+                            required
+                            pattern="P\d{3,}"
+                            placeholder="P001"
+                            style="font-size: 20px; font-weight: 600;">
+                        <small class="form-hint">Enter your Patient ID (e.g., P001, P002)</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/>
+                            <line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/>
+                        </svg>
+                        Join Queue
+                    </button>
+                </form>
+
+                <div id="queue-result" style="margin-top: 2rem;"></div>
+            </div>
+        </div>
+
+        <!-- My Info Tab -->
+        <div id="info-tab" class="tab-content">
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>View My Information</h2>
+                    <p>Check your patient details and visit history</p>
+                </div>
+
+                <form id="check-info-form" onsubmit="checkPatientInfo(event)">
+                    <div class="form-group">
+                        <label for="info-patient-id">Patient ID *</label>
+                        <input 
+                            type="text" 
+                            id="info-patient-id" 
+                            name="patientId"
+                            required
+                            pattern="P\d{3,}"
+                            placeholder="P001"
+                            style="font-size: 20px; font-weight: 600;">
+                        <small class="form-hint">Enter your Patient ID</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                            <path d="M12 16v-4" stroke-width="2"/>
+                            <path d="M12 8h.01" stroke-width="2"/>
+                        </svg>
+                        View My Info
+                    </button>
+                </form>
+
+                <div id="patient-info-result" style="margin-top: 2rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MediQueue</h3>
+                <p>Modern clinic queue management system.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MediQueue. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="toast"></div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script src="patient.js"></script>
+</body>
+</html>

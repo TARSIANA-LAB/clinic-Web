@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Center - MediQueue</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg class="logo-icon" width="40" height="40" viewBox="0 0 40 40">
+                    <rect x="8" y="8" width="24" height="24" rx="5" stroke="#2563eb" stroke-width="3" fill="none"/>
+                    <path d="M20 13V27M13 20H27" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span class="brand-name">MediQueue</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="patient.html" class="nav-link">Patient Portal</a></li>
+                <li><a href="doctor.html" class="nav-link">Doctor Portal</a></li>
+                <li><a href="pharmacy.html" class="nav-link">Pharmacy</a></li>
+                <li><a href="laboratory.html" class="nav-link">Laboratory</a></li>
+                <li><a href="payment.html" class="nav-link active">Payment</a></li>
+                
+                <li><a href="admin.html" class="nav-link">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Payment Center</h1>
+            <p>Process patient payments and generate final receipts</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Search Patient Section -->
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Search Patient for Payment</h2>
+                <p>Enter Patient ID to view pending payment</p>
+            </div>
+
+            <form id="search-payment-form" onsubmit="searchPayment(event)">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="payment-patient-id">Patient ID *</label>
+                        <input 
+                            type="text" 
+                            id="payment-patient-id" 
+                            name="patientId"
+                            required 
+                            pattern="P\d{3,}" 
+                            placeholder="P001">
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8" stroke-width="2"/>
+                                <path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Pending Payments List -->
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Pending Payments</h2>
+                <p>Patients awaiting payment processing</p>
+            </div>
+
+            <div id="pending-payments-list">
+                <p style="text-align: center; color: #64748b; padding: 2rem;">
+                    No pending payments at the moment
+                </p>
+            </div>
+        </div>
+
+        <!-- Payment Details (Hidden initially) -->
+        <div id="payment-details-card" class="form-card" style="display: none;">
+            <div class="form-header">
+                <h2>Payment Details</h2>
+                <p>Review and process payment</p>
+            </div>
+
+            <!-- Patient Information -->
+            <div class="info-card" style="margin-bottom: 2rem;">
+                <h3>Patient Information</h3>
+                <div class="info-grid" id="payment-patient-info">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Visit Summary -->
+            <div class="info-card" style="margin-bottom: 2rem;">
+                <h3>Visit Summary</h3>
+                <div id="payment-visit-summary">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Billing Breakdown -->
+            <div class="info-card" style="margin-bottom: 2rem; border: 2px solid #2563eb;">
+                <h3>Billing Breakdown</h3>
+                <div id="payment-breakdown" style="font-size: 1.125rem;">
+                    <!-- Filled by JavaScript -->
+                </div>
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 3px solid #2563eb;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 1.5rem; color: #1e293b;">TOTAL AMOUNT DUE:</strong>
+                        <strong id="total-amount" style="font-size: 2rem; color: #2563eb;">KES 0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <form id="process-payment-form" onsubmit="processPayment(event)">
+                <input type="hidden" id="current-visit-id" name="visitId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="payment-method">Payment Method *</label>
+                        <select id="payment-method" name="paymentMethod" required>
+                            <option value="">Select payment method...</option>
+                            <option value="Cash">Cash</option>
+                            <option value="M-Pesa">M-Pesa</option>
+                            <option value="Card">Credit/Debit Card</option>
+                            <option value="Insurance">Insurance</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount-received">Amount Received *</label>
+                        <input 
+                            type="number" 
+                            id="amount-received" 
+                            name="amountReceived"
+                            required 
+                            min="0"
+                            step="0.01"
+                            placeholder="Enter amount received">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-notes">Payment Notes (Optional)</label>
+                    <textarea 
+                        id="payment-notes" 
+                        name="notes"
+                        rows="3"
+                        placeholder="Any additional notes..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Complete Payment
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="cancelPayment()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Payment Receipt (Hidden initially) -->
+        <div id="payment-receipt-card" class="form-card" style="display: none; background: #f0fdf4; border: 2px solid #10b981;">
+            <div class="form-header">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981">
+                    <polyline points="20 6 9 17 4 12" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h2 style="color: #059669;">Payment Successful!</h2>
+                    <p style="color: #10b981;">Receipt generated and patient visit completed</p>
+                </div>
+            </div>
+
+            <div id="final-receipt-display">
+                <!-- Receipt content filled by JavaScript -->
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" onclick="downloadFinalReceiptPDF()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-width="2"/>
+                        <polyline points="7 10 12 15 17 10" stroke-width="2"/>
+                        <line x1="12" y1="15" x2="12" y2="3" stroke-width="2"/>
+                    </svg>
+                    Download PDF Receipt
+                </button>
+                <button type="button" class="btn btn-outline" onclick="printReceipt()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="6 9 6 2 18 2 18 9" stroke-width="2"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke-width="2"/>
+                        <rect x="6" y="14" width="12" height="8" stroke-width="2"/>
+                    </svg>
+                    Print Receipt
+                </button>
+                <button type="button" class="btn btn-success" onclick="processNextPatient()">
+                    Next Patient
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MediQueue</h3>
+                <p>Modern clinic queue management system.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MediQueue. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="toast"></div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script src="payment.js"></script>
+</body>
+</html>
